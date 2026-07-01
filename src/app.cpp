@@ -155,7 +155,10 @@ void App::renderMainWindow() {
         char label[512];
         snprintf(label, sizeof(label), "%s (%d)", cat.name.c_str(), (int)db_.getEntries(cat.id).size());
 
+        bool isExpanded = expandedCategories_.count(cat.id) > 0;
+        ImGui::SetNextItemOpen(isExpanded);
         if (ImGui::CollapsingHeader(label)) {
+            expandedCategories_.insert(cat.id);
             auto entries = db_.getEntries(cat.id);
             for (auto& entry : entries) {
                 ImGui::PushID((int)entry.id + 100000);
@@ -176,6 +179,14 @@ void App::renderMainWindow() {
                 openEditorNew(cat.id);
             }
             ImGui::Unindent(20);
+        }
+
+        // Track expand/collapse state
+        if (ImGui::IsItemToggledOpen()) {
+            if (expandedCategories_.count(cat.id))
+                expandedCategories_.erase(cat.id);
+            else
+                expandedCategories_.insert(cat.id);
         }
 
         // Context menu for category

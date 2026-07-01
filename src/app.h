@@ -2,6 +2,7 @@
 #include "database.h"
 #include <string>
 #include <vector>
+#include <set>
 
 enum class LockState {
     NeedCreate,   // DB doesn't exist, need to set master password
@@ -64,6 +65,7 @@ private:
     // Cached data
     std::vector<Category> categories_;
     bool needReloadCategories_ = true;
+    std::set<int64_t> expandedCategories_;
 
     // UI states
     MasterPwState masterPw_;
