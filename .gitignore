@@ -1,0 +1,18 @@
+# Build
+build/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.ncb
+*.sdf
+*.opensdf
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Database
+*.db
