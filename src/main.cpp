@@ -5,6 +5,8 @@
 #include <GLFW/glfw3.h>
 #define GLFW_EXPOSE_NATIVE_WIN32
 #include <GLFW/glfw3native.h>
+#include "embedded_font.h"
+#include "embedded_icon.h"
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -47,12 +49,22 @@ int main(int, char**) {
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1);
 
-    // Set window icon
+    // Set window icon from embedded ICO data
 #ifdef _WIN32
     {
-        std::string icoPath = getExeDir() + "/assets/app.ico";
-        HICON hIcon = (HICON)LoadImageA(NULL, icoPath.c_str(), IMAGE_ICON, 0, 0,
-                                         LR_LOADFROMFILE | LR_DEFAULTSIZE);
+        // Parse ICO file: skip 6-byte header, find best image entry
+        struct ICOEntry { uint8_t w, h, colors, reserved; uint16_t planes, bpp; uint32_t size, offset; };
+        const uint8_t* ico = embedded_icon_ico;
+        uint16_t count = *(uint16_t*)(ico + 4);
+        const ICOEntry* entries = (const ICOEntry*)(ico + 6);
+        // Find largest entry
+        int best = 0;
+        for (int i = 1; i < count; i++) {
+            if (entries[i].size > entries[best].size) best = i;
+        }
+        HICON hIcon = (HICON)CreateIconFromResourceEx(
+            (PBYTE)(ico + entries[best].offset), entries[best].size,
+            TRUE, 0x00030000, 0, 0, LR_DEFAULTCOLOR);
         if (hIcon) {
             HWND hwnd = glfwGetWin32Window(window);
             SendMessageA(hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
@@ -67,10 +79,15 @@ int main(int, char**) {
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     ImGui::StyleColorsDark();
 
-    // Load Chinese font
-    std::string fontPath = getExeDir() + "/assets/HarmonyOS_Sans_SC_Regular.ttf";
-    io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 18.0f, nullptr,
-        io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+    // Load Chinese font from embedded data
+    {
+        void* fontData = malloc(embedded_font_ttf_size);
+        memcpy(fontData, embedded_font_ttf, embedded_font_ttf_size);
+        ImFontConfig cfg;
+        cfg.FontDataOwnedByAtlas = true;
+        io.Fonts->AddFontFromMemoryTTF(fontData, embedded_font_ttf_size, 18.0f, &cfg,
+            io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+    }
 
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init(glsl_version);
