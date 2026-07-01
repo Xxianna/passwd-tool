@@ -158,7 +158,7 @@ void App::renderMainWindow() {
         if (ImGui::CollapsingHeader(label)) {
             auto entries = db_.getEntries(cat.id);
             for (auto& entry : entries) {
-                ImGui::PushID((int)entry.id);
+                ImGui::PushID((int)entry.id + 100000);
                 ImGui::Indent(20);
                 if (ImGui::Selectable(entry.title.c_str(), false)) {
                     openEditor(entry.id);
@@ -335,7 +335,7 @@ void App::renderSearchWindow() {
     }
 
     bool doSearch = false;
-    if (ImGui::InputText("搜索", search_.queryBuf, sizeof(search_.queryBuf), ImGuiInputTextFlags_EnterReturnsTrue)) {
+    if (ImGui::InputText("##search_query", search_.queryBuf, sizeof(search_.queryBuf), ImGuiInputTextFlags_EnterReturnsTrue)) {
         doSearch = true;
     }
     ImGui::SameLine();

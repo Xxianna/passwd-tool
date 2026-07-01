@@ -8,6 +8,10 @@
 
 #define GL_SILENCE_DEPRECATION
 
+#ifdef _WIN32
+#pragma comment(linker, "/subsystem:windows /entry:mainCRTStartup")
+#endif
+
 static void glfw_error_callback(int error, const char* description) {
     fprintf(stderr, "GLFW Error %d: %s\n", error, description);
 }
