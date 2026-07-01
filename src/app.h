@@ -72,6 +72,9 @@ private:
     NewCategoryState newCategory_;
     int newEntryCategoryId_ = 0;
     bool showNewEntry_ = false;
+    int64_t renameCategoryId_ = 0;
+    char renameCategoryBuf_[256] = {};
+    bool showRenameCategory_ = false;
 
     // Rendering methods
     void renderMasterPasswordDialog();

@@ -180,33 +180,34 @@ void App::renderMainWindow() {
 
         // Context menu for category
         if (ImGui::BeginPopupContextItem()) {
-            static char renameBuf[256];
             if (ImGui::MenuItem("重命名")) {
-                strncpy(renameBuf, cat.name.c_str(), sizeof(renameBuf) - 1);
-                ImGui::OpenPopup("重命名分类");
-            }
-            if (ImGui::MenuItem("删除")) {
-                db_.deleteCategory(cat.id);
-                needReloadCategories_ = true;
+                renameCategoryId_ = cat.id;
+                strncpy(renameCategoryBuf_, cat.name.c_str(), sizeof(renameCategoryBuf_) - 1);
+                showRenameCategory_ = true;
             }
             ImGui::EndPopup();
-
-            if (ImGui::BeginPopupModal("重命名分类", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-                ImGui::InputText("名称", renameBuf, sizeof(renameBuf));
-                if (ImGui::Button("确定", ImVec2(80, 0))) {
-                    db_.renameCategory(cat.id, renameBuf);
-                    needReloadCategories_ = true;
-                    ImGui::CloseCurrentPopup();
-                }
-                ImGui::SameLine();
-                if (ImGui::Button("取消", ImVec2(80, 0))) {
-                    ImGui::CloseCurrentPopup();
-                }
-                ImGui::EndPopup();
-            }
         }
 
         ImGui::PopID();
+    }
+
+    // Rename category modal (outside the loop)
+    if (showRenameCategory_) {
+        ImGui::OpenPopup("重命名分类");
+        showRenameCategory_ = false;
+    }
+    if (ImGui::BeginPopupModal("重命名分类", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImGui::InputText("名称", renameCategoryBuf_, sizeof(renameCategoryBuf_));
+        if (ImGui::Button("确定", ImVec2(80, 0))) {
+            db_.renameCategory(renameCategoryId_, renameCategoryBuf_);
+            needReloadCategories_ = true;
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("取消", ImVec2(80, 0))) {
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
     }
 
     if (categories_.empty()) {

@@ -1,0 +1,2 @@
+#include <winresrc.h>
+IDI_ICON1 ICON "assets\\app.ico"

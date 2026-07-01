@@ -31,6 +31,7 @@ set(APP_SRCS
     src/main.cpp
     src/app.cpp
     src/database.cpp
+    app.rc
 )
 
 # ── Executable ──

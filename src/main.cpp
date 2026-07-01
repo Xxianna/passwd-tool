@@ -3,13 +3,18 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include <GLFW/glfw3.h>
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include <GLFW/glfw3native.h>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
+#include <vector>
 
 #define GL_SILENCE_DEPRECATION
 
 #ifdef _WIN32
 #pragma comment(linker, "/subsystem:windows /entry:mainCRTStartup")
+#include <windows.h>
 #endif
 
 static void glfw_error_callback(int error, const char* description) {
@@ -41,6 +46,20 @@ int main(int, char**) {
     }
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1);
+
+    // Set window icon
+#ifdef _WIN32
+    {
+        std::string icoPath = getExeDir() + "/assets/app.ico";
+        HICON hIcon = (HICON)LoadImageA(NULL, icoPath.c_str(), IMAGE_ICON, 0, 0,
+                                         LR_LOADFROMFILE | LR_DEFAULTSIZE);
+        if (hIcon) {
+            HWND hwnd = glfwGetWin32Window(window);
+            SendMessageA(hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
+            SendMessageA(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)hIcon);
+        }
+    }
+#endif
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
