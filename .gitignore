@@ -16,3 +16,18 @@ Thumbs.db
 
 # Database
 *.db
+
+# SQLCipher build artifacts
+thirdparty/sqlcipher/*.exe
+thirdparty/sqlcipher/*.obj
+thirdparty/sqlcipher/*.pdb
+thirdparty/sqlcipher/*.dll
+thirdparty/sqlcipher/*.lib
+thirdparty/sqlcipher/*.exp
+thirdparty/sqlcipher/*.lo
+
+# ImGui examples build artifacts (keep glfw prebuilt libs)
+thirdparty/imgui/examples/**/*.exe
+thirdparty/imgui/examples/**/*.obj
+thirdparty/imgui/examples/**/*.pdb
+thirdparty/imgui/examples/**/Debug/

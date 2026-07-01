@@ -5,10 +5,10 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ── Paths to external dependencies ──
-set(IMGUI_DIR "C:/prj/passwd/imgui" CACHE PATH "Path to imgui")
-set(SQLCIPHER_DIR "C:/prj/passwd/sqlcipher" CACHE PATH "Path to sqlcipher")
+set(IMGUI_DIR "${CMAKE_SOURCE_DIR}/thirdparty/imgui" CACHE PATH "Path to imgui")
+set(SQLCIPHER_DIR "${CMAKE_SOURCE_DIR}/thirdparty/sqlcipher" CACHE PATH "Path to sqlcipher")
 set(GLFW_DIR "${IMGUI_DIR}/examples/libs/glfw" CACHE PATH "Path to GLFW prebuilt")
-set(OPENSSL_DIR "C:/Users/u/miniforge3/Library" CACHE PATH "Path to OpenSSL")
+set(OPENSSL_DIR "${CMAKE_SOURCE_DIR}/thirdparty/openssl" CACHE PATH "Path to OpenSSL")
 
 # ── ImGui sources ──
 set(IMGUI_SRCS
@@ -87,4 +87,11 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     "${CMAKE_SOURCE_DIR}/assets"
     "$<TARGET_FILE_DIR:${PROJECT_NAME}>/assets"
+)
+
+# ── Copy OpenSSL DLL to output directory ──
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${OPENSSL_DIR}/libcrypto-3-x64.dll"
+    "$<TARGET_FILE_DIR:${PROJECT_NAME}>/"
 )
