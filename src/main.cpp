@@ -12,6 +12,10 @@ static void glfw_error_callback(int error, const char* description) {
     fprintf(stderr, "GLFW Error %d: %s\n", error, description);
 }
 
+static std::string getExeDir() {
+    return std::filesystem::current_path().string();
+}
+
 static std::string getDbPath() {
     auto exePath = std::filesystem::absolute("./passwd.db");
     return exePath.string();
@@ -26,7 +30,7 @@ int main(int, char**) {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
 
-    GLFWwindow* window = glfwCreateWindow(1280, 800, "Password Manager", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(1280, 800, "密码管理器", nullptr, nullptr);
     if (!window) {
         glfwTerminate();
         return 1;
@@ -39,6 +43,11 @@ int main(int, char**) {
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     ImGui::StyleColorsDark();
+
+    // Load Chinese font
+    std::string fontPath = getExeDir() + "/assets/HarmonyOS_Sans_SC_Regular.ttf";
+    io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 18.0f, nullptr,
+        io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
 
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init(glsl_version);
