@@ -74,7 +74,12 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     opengl32
     gdi32
     shell32
-    "${OPENSSL_DIR}/lib/libcrypto.lib"
+    "${OPENSSL_DIR}/libcrypto.lib"
+    "${OPENSSL_DIR}/libssl.lib"
+    ws2_32
+    crypt32
+    advapi32
+    user32
     legacy_stdio_definitions
 )
 
@@ -88,11 +93,4 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     "${CMAKE_SOURCE_DIR}/assets"
     "$<TARGET_FILE_DIR:${PROJECT_NAME}>/assets"
-)
-
-# ── Copy OpenSSL DLL to output directory ──
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${OPENSSL_DIR}/libcrypto-3-x64.dll"
-    "$<TARGET_FILE_DIR:${PROJECT_NAME}>/"
 )
